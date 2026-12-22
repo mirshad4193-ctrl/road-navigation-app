@@ -25,26 +25,25 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          yes | sdkmanager --licenses
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Check Android Project
+      - name: Check Project
         run: |
-          if [ ! -f gradlew ]; then
-            echo "ERROR: gradlew not found"
+          test -f gradlew || {
+            echo "Gradle wrapper missing"
             exit 1
-          fi
+          }
           chmod +x gradlew
 
-      - name: Build Android APK
+      - name: Build APK
         run: ./gradlew assembleDebug
 
       - name: Upload APK
